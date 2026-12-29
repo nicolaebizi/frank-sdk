@@ -1131,22 +1131,24 @@ const frank_board_desc_t frank_board_table[] = {
  * the amplifier is on unless GP35 turns T4 on. With the supply off the
  * codec holds GP23 low, which frank-test's short scan once took for a
  * GP22-GP23 short; GP23 is claimed as the MCLK now. HDMI HPD is GP21, CEC
- * GP20. No PS/2. */
+ * GP20. Dendy pads: CLK GP6, LATCH GP7, DATA1 GP4, DATA2 GP5 (prince-v2's
+ * layout, which frees GPIO2/3). PS/2 keyboard on GP2 clock / GP3 data (the
+ * M2 pair, no mouse), from the ESP32 BT-keyboard adapter. */
 {
     .id = FRANK_BOARD_OLIMEX_RP2350PC, .name = "Olimex RP2350pc", .slug = "rp2350pc",
     .mcu = FRANK_MCU_RP2350B, .role = FRANK_ROLE_SINGLE,
-    .caps = CAP_PSRAM_QMI | CAP_SD | CAP_VIDEO_HDMI | CAP_AUDIO_PWM | CAP_AUDIO_ES8311 | CAP_USB_HOST | CAP_USB_HUB | CAP_I2C | CAP_LED_PLAIN,
+    .caps = CAP_PSRAM_QMI | CAP_SD | CAP_VIDEO_HDMI | CAP_AUDIO_PWM | CAP_AUDIO_ES8311 | CAP_USB_HOST | CAP_USB_HUB | CAP_I2C | CAP_LED_PLAIN | CAP_PS2 | CAP_GAMEPAD_NES,
     .pico_socket = false, .module_memory = false,
     .pins = {
-        .uart_tx = 0, .uart_rx = 1, .ps2_kb_clk = PIN_NC, .ps2_kb_dat = PIN_NC,
+        .uart_tx = 0, .uart_rx = 1, .ps2_kb_clk = 2, .ps2_kb_dat = 3,
         .ps2_ms_clk = PIN_NC, .ps2_ms_dat = PIN_NC, .sd_dat0 = 24, .sd_cs = 9,
         .sd_clk = 10, .sd_cmd = 11, .sd_dat1 = PIN_NC, .sd_dat2 = PIN_NC,
         .i2s_data = 31, .i2s_clk_base = 29, .i2s_mclk = 23, .pwm_l = 26,
         .pwm_r = 27, .pcm_i2s_data = PIN_NC, .pcm_i2s_clk_base = PIN_NC, .video_base = 12,
         .psram_cs = 8, .psram_soft_sclk = PIN_NC, .psram_soft_mosi = PIN_NC, .psram_soft_miso = PIN_NC,
         .led_ws2812 = PIN_NC, .led_plain = 25, .esp_uart_tx = PIN_NC, .esp_uart_rx = PIN_NC,
-        .esp_reset = PIN_NC, .esp_gpio0 = PIN_NC, .esp_gpio2 = PIN_NC, .pad_latch = PIN_NC,
-        .pad_clk = PIN_NC, .pad_d1 = PIN_NC, .pad_d2 = PIN_NC, .tape_in = PIN_NC,
+        .esp_reset = PIN_NC, .esp_gpio0 = PIN_NC, .esp_gpio2 = PIN_NC, .pad_latch = 7,
+        .pad_clk = 6, .pad_d1 = 4, .pad_d2 = 5, .tape_in = PIN_NC,
         .i2c_sda = 32, .i2c_scl = 33, .onewire = PIN_NC, .pio_usb_dp = PIN_NC,
         .ay_rclk = PIN_NC, .ay_srclk = PIN_NC, .ay_ser = PIN_NC, .dip = PIN_NC,
         .kbd_col_base = PIN_NC, .kbd_row_base = PIN_NC, .kbd_col_len = 0, .kbd_row_len = 0,

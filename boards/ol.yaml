@@ -34,6 +34,16 @@ audio:
   i2s: {data: 31, bclk: 30, lrck: 29, mclk: 23, dac: ES8311}
 i2c: {inst: 0, sda: 32, scl: 33, devices: {ES8311: 0x18}}   # and the HDMI DDC
 led: {plain: 25}
+# Dendy/NES pads on UEXT1's free pins (GPIO4/5/6/7, Rev.A: none of them wired
+# on the board), two controllers, one read: DATA2 = DATA + 1. Pull-ups are the
+# SDK driver's own (nespad.c nespad_begin2). The ESP32 Dendy adapter drives
+# LATCH/CLK open-drain; the pads' DATA lines idle high through these.
+nespad: {clk: 6, latch: 7, data: 4, data2: 5}
+# a PS/2 keyboard on the UEXT1 pins the pads moved off (M2-style, GPIO2 clock /
+# GPIO3 data, M2's own pair): the ESP32 BT-keyboard adapter talks PS/2. No
+# mouse (the adapter has none): no mouse_clk/mouse_dat keys, so frank_input
+# builds ps2_init keyboard-only (FRANK_PS2_NO_MOUSE).
+ps2: {kbd_clk: 2, kbd_dat: 3}
 gpio:
   codec_asdout: 28      # the ES8311's ADC output
   codec_power_off: 22   # low turns the codec's regulator off (4.7K up)
@@ -43,3 +53,5 @@ gpio:
 pio:
   video: 1               # the murm HDMI back-end (PIO); HSTX takes none
   i2s: 0
+  ps2: 0                 # the PS/2 keyboard's SM beside the I2S's (kbd polls, no IRQ)
+  nespad: 2              # PIO2 free; the pins are below 32 (gpio base 0)

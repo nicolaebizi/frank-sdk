@@ -3108,6 +3108,9 @@
    "19": [
     "video.hdmi"
    ],
+   "2": [
+    "ps2"
+   ],
    "20": [
     "gpio.hdmi_cec"
    ],
@@ -3132,6 +3135,9 @@
    "29": [
     "audio.i2s"
    ],
+   "3": [
+    "ps2"
+   ],
    "30": [
     "audio.i2s"
    ],
@@ -3146,6 +3152,18 @@
    ],
    "35": [
     "gpio.amp_mute"
+   ],
+   "4": [
+    "nespad"
+   ],
+   "5": [
+    "nespad"
+   ],
+   "6": [
+    "nespad"
+   ],
+   "7": [
+    "nespad"
    ],
    "8": [
     "psram"
@@ -3168,13 +3186,26 @@
   },
   "mcu": "rp2350b",
   "name": "Olimex RP2350pc",
+  "nespad": {
+   "clk": 6,
+   "data": 4,
+   "data2": 5,
+   "latch": 7
+  },
   "pio": {
    "i2s": 0,
+   "nespad": 2,
+   "ps2": 0,
    "video": 1
   },
   "pio_gpio_base": {
    "0": 0,
-   "1": 0
+   "1": 0,
+   "2": 0
+  },
+  "ps2": {
+   "kbd_clk": 2,
+   "kbd_dat": 3
   },
   "psram": {
    "bytes": "8M",

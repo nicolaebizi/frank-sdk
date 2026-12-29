@@ -17,6 +17,9 @@
  * TX-triggered reader, using pico-bk's NES clock/latch sequence. CLK stays
  * low while idle and during the latch pulse. The first sample is taken
  * before the first rising clock edge, and both data pins are sampled together.
+ * Instruction 3 holds the latch low [7] ticks after it: the first sample is
+ * >=15 us past the latch edges (the ESP32 adapter's LATCH ISR drives bit0
+ * 2-5 us late — see nespad_begin2's FRANK-OLIMEX note).
  * Each request produces exactly one RX word; no free-running polls.
  * Sixteen clocks (pico-speccy): an SNES pad's 12 buttons; an NES pad answers 1
  * (released) past its eight.
@@ -36,7 +39,7 @@ static uint16_t nespad_program_instructions[] = {
     0x80a0, /* 0: pull block          side 0       */
     0xea01, /* 1: set pins, 1         side 0 [10]  */
     0xe02f, /* 2: set x, 15           side 0       */
-    0xe000, /* 3: set pins, 0         side 0       */
+    0xe700, /* 3: set pins, 0         side 0 [7]   */
     0x4400 | NESPAD_INPUTS, /* 4: in pins, inputs side 0 [4] */
     0xf500, /* 5: set pins, 0         side 1 [5]   */
     0x0044, /* 6: jmp x--, 4          side 0       */
@@ -121,7 +124,22 @@ bool nespad_begin2(uint32_t cpu_khz, uint8_t clkPin, uint8_t dataPin,
 
     /* Sixteen clocks; each IN samples both ports on two-controller boards. */
     sm_config_set_in_shift(&c, true, true, 16 * inputs);
-    sm_config_set_clkdiv_int_frac(&c, cpu_khz / 1000, 0); /* 1 MHz */
+    /* FRANK-OLIMEX: divider cpu_khz/1000 → PIO 378 kHz at the 378 MHz cpu
+     * (2.65 us a tick), the speed the proven kb-bt FALLING build ran at.
+     * /500 (756 kHz) shifted the whole stream by one bit on the ESP32
+     * BLUEPAD+KBD adapter (Down read Left, Left read Right): its LATCH
+     * RISING-edge ISR puts bit0 on DATA 2-5 us late, and at /500 the first
+     * sample came just ~5.5 ticks (~7 us) after the latch fell — bit0 lost,
+     * everything after it one position early. Two guards now:
+     *   - /1000, so the program's own ticks are 2.65 us wide (the pattern the
+     *     hardware-validated pico-speccy driver uses: same program, /1000);
+     *   - instruction 3 holds the latch low [7] ticks, so the first sample
+     *     (end of instruction 4) is ~13 ticks (~34 us) past the latch fall
+     *     and ~24 ticks (~64 us) past its rise — the >=15 us latch edge to
+     *     first-sample gap the adapter's late ISR and the DATA pull-up's
+     *     open-drain rise both need. The 12-tick bit loop is untouched.
+     * Real host-clocked 4021 pads are safe at any speed. */
+    sm_config_set_clkdiv_int_frac(&c, cpu_khz / 1000, 0);
 
     pio_sm_clear_fifos(pio, sm);
     if (pio_sm_init(pio, sm, offset, &c) != PICO_OK) {   /* the pins outside the block's window */
@@ -137,7 +155,10 @@ bool nespad_begin2(uint32_t cpu_khz, uint8_t clkPin, uint8_t dataPin,
     return true;
 }
 
-/* clk_sys changed: back to the 1 MHz clock (nespad_begin took the boot clock's) */
+/* clk_sys changed: back to the ~378 kHz pad clock (nespad_begin took the boot
+ * clock's). Same divider as nespad_begin2 (/1000), the kb-bt FALLING speed:
+ * /500 lost bit0 to the adapter's late LATCH ISR and read every direction one
+ * place off (Down read Left, Left read Right). */
 void nespad_reclock(uint32_t cpu_khz)
 {
     if (!pad_initialized || sm < 0) return;

@@ -17,6 +17,8 @@ caps:
 - CAP_USB_HUB
 - CAP_I2C
 - CAP_LED_PLAIN
+- CAP_PS2
+- CAP_GAMEPAD_NES
 pico_socket: false
 module_memory: false
 pins:
@@ -36,6 +38,12 @@ pins:
   led_plain: 25
   i2c_sda: 32
   i2c_scl: 33
+  ps2_kb_clk: 2
+  ps2_kb_dat: 3
+  pad_clk: 6
+  pad_latch: 7
+  pad_d1: 4
+  pad_d2: 5
 i2s_clk_swapped: true
 hdmi_pairs: [D0+, CK+, D2+, D1+]
 signature_name: sig_olimex_rp2350pc
@@ -70,7 +78,9 @@ notes: |-
   the amplifier is on unless GP35 turns T4 on. With the supply off the
   codec holds GP23 low, which frank-test's short scan once took for a
   GP22-GP23 short; GP23 is claimed as the MCLK now. HDMI HPD is GP21, CEC
-  GP20. No PS/2.
+  GP20. Dendy pads: CLK GP6, LATCH GP7, DATA1 GP4, DATA2 GP5 (prince-v2's
+  layout, which frees GPIO2/3). PS/2 keyboard on GP2 clock / GP3 data (the
+  M2 pair, no mouse), from the ESP32 BT-keyboard adapter.
 signature_inline_notes:
 - 2.2K pull-ups on UEXT1's I2C pair
 - the PSRAM's chip select, 10K

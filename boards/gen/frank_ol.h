@@ -148,6 +148,14 @@ pico_board_cmake_set_default(PICO_RP2350_A2_SUPPORTED, 1)
 #define FRANK_I2C_DEVICES_ES8311 24
 #define FRANK_HAS_LED 1
 #define FRANK_LED_PLAIN 25
+#define FRANK_HAS_NESPAD 1
+#define FRANK_NESPAD_CLK 6
+#define FRANK_NESPAD_LATCH 7
+#define FRANK_NESPAD_DATA 4
+#define FRANK_NESPAD_DATA2 5
+#define FRANK_HAS_PS2 1
+#define FRANK_PS2_KBD_CLK 2
+#define FRANK_PS2_KBD_DAT 3
 #define FRANK_HAS_GPIO 1
 #define FRANK_GPIO_CODEC_ASDOUT 28
 #define FRANK_GPIO_CODEC_POWER_OFF 22
@@ -175,11 +183,20 @@ pico_board_cmake_set_default(PICO_RP2350_A2_SUPPORTED, 1)
 #ifndef FRANK_PIO_I2S
 #define FRANK_PIO_I2S 0
 #endif
+#ifndef FRANK_PIO_PS2
+#define FRANK_PIO_PS2 0
+#endif
+#ifndef FRANK_PIO_NESPAD
+#define FRANK_PIO_NESPAD 2
+#endif
 #ifndef FRANK_PIO0_GPIO_BASE
 #define FRANK_PIO0_GPIO_BASE 0
 #endif
 #ifndef FRANK_PIO1_GPIO_BASE
 #define FRANK_PIO1_GPIO_BASE 0
+#endif
+#ifndef FRANK_PIO2_GPIO_BASE
+#define FRANK_PIO2_GPIO_BASE 0
 #endif
 
 #endif // _BOARDS_FRANK_OL_H
